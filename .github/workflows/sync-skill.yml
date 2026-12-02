@@ -1,0 +1,81 @@
+name: Sync Rozio Web skill
+
+# Keeps skills/rozio-web/SKILL.md in step with the skill Rozio's server
+# publishes. When the published skill differs from the default branch, this
+# opens one pull request from the sync/skill branch, or updates the one that is
+# already open. Merging stays manual. A failed download fails the job, so
+# GitHub emails the repository owner.
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-skill
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SYNC_BRANCH: sync/skill
+      SKILL_PATH: skills/rozio-web/SKILL.md
+      PR_TITLE: Sync Rozio Web skill from api.rozio.com
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Start the sync branch from the default branch
+        run: |
+          default_branch="$(gh repo view "${GITHUB_REPOSITORY}" --json defaultBranchRef --jq .defaultBranchRef.name)"
+          git fetch --depth=1 origin "+refs/heads/${default_branch}:refs/remotes/origin/${default_branch}"
+          git switch --force-create "${SYNC_BRANCH}" "origin/${default_branch}"
+          echo "DEFAULT_BRANCH=${default_branch}" >> "${GITHUB_ENV}"
+
+      - name: Download the published skill
+        run: ./scripts/sync-skill.sh
+
+      - name: Open or update the sync pull request
+        run: |
+          open_pr="$(gh pr list --head "${SYNC_BRANCH}" --base "${DEFAULT_BRANCH}" --state open --json number --jq '.[0].number // empty')"
+
+          if git diff --quiet -- "${SKILL_PATH}"; then
+            echo "The published skill matches ${DEFAULT_BRANCH}."
+            if [[ -n "${open_pr}" ]]; then
+              gh pr close "${open_pr}" --delete-branch \
+                --comment "The published skill matches \`${DEFAULT_BRANCH}\` again, so this sync is no longer needed."
+            fi
+            exit 0
+          fi
+
+          if [[ -n "${open_pr}" ]] \
+            && git fetch --depth=1 origin "+refs/heads/${SYNC_BRANCH}:refs/remotes/origin/${SYNC_BRANCH}" \
+            && git diff --quiet "origin/${SYNC_BRANCH}" -- "${SKILL_PATH}"; then
+            echo "Pull request #${open_pr} already carries the published skill."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${SKILL_PATH}"
+          git commit --message "${PR_TITLE}"
+          git push --force origin "HEAD:refs/heads/${SYNC_BRANCH}"
+
+          if [[ -n "${open_pr}" ]]; then
+            echo "Updated pull request #${open_pr}."
+            exit 0
+          fi
+
+          gh pr create --base "${DEFAULT_BRANCH}" --head "${SYNC_BRANCH}" --title "${PR_TITLE}" --body "$(cat <<'BODY'
+          The Rozio Web skill published at https://api.rozio.com/skills/rozio-web/SKILL.md changed. This pull request updates `skills/rozio-web/SKILL.md` to match it.
+
+          The skill is maintained in Rozio's server, so review the change there rather than editing it here. Merging it releases a new plugin version, which Anthropic's directory scans before it goes live.
+          BODY
+          )"

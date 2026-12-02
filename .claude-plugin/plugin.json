@@ -1,0 +1,17 @@
+{
+  "name": "rozio-web",
+  "description": "Connects Claude to Rozio Web's search, open and offload tools for finding and reading web pages, PDFs, images and video, with a skill on how to research with them.",
+  "author": {
+    "name": "Rozio",
+    "email": "support@rozio.com",
+    "url": "https://rozio.com"
+  },
+  "homepage": "https://dash.rozio.com/docs/web",
+  "repository": "https://github.com/rozioai/rozio-web-plugin",
+  "license": "MIT",
+  "keywords": ["web", "search", "research", "scraping", "pdf", "video"],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://dash.rozio.com/docs/web",
+  "privacyPolicyUrl": "https://rozio.com/privacy",
+  "termsOfServiceUrl": "https://rozio.com/terms"
+}
