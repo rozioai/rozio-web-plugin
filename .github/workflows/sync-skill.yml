@@ -1,6 +1,6 @@
 name: Sync Rozio Web skill
 
-# Keeps skills/rozio-web/SKILL.md in step with the skill Rozio's server
+# Keeps plugin/skills/rozio-web/SKILL.md in step with the skill Rozio's server
 # publishes. When the published skill differs from the default branch, this
 # opens one pull request from the sync/skill branch, or updates the one that is
 # already open. Merging stays manual. A failed download fails the job, so
@@ -26,7 +26,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       SYNC_BRANCH: sync/skill
-      SKILL_PATH: skills/rozio-web/SKILL.md
+      SKILL_PATH: plugin/skills/rozio-web/SKILL.md
       PR_TITLE: Sync Rozio Web skill from api.rozio.com
     steps:
       - name: Check out the repository
@@ -109,7 +109,7 @@ jobs:
           fi
 
           gh pr create --base "${DEFAULT_BRANCH}" --head "${SYNC_BRANCH}" --title "${PR_TITLE}" --body "$(cat <<'BODY'
-          The Rozio Web skill published at https://api.rozio.com/skills/rozio-web/SKILL.md changed. This pull request updates `skills/rozio-web/SKILL.md` to match it.
+          The Rozio Web skill published at https://api.rozio.com/skills/rozio-web/SKILL.md changed. This pull request updates `plugin/skills/rozio-web/SKILL.md` to match it.
 
           The skill is maintained in Rozio's server, so review the change there rather than editing it here. Merging it releases a new plugin version, which Anthropic's directory scans before it goes live.
           BODY
