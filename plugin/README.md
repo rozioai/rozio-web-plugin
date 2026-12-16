@@ -6,7 +6,7 @@
 
 Built-in web tools give your agent an incomplete picture. Computer use is slow and expensive.
 
-Rozio Web gives Claude an interface of its own: simple commands to search, navigate and understand the web.
+Rozio Web gives Claude an interface of its own: simple tools to search, navigate and understand the web.
 
 ## Fewer tokens. Better results.
 
@@ -51,28 +51,11 @@ See all the scores at [rozio.com/web](https://rozio.com/web).
 
 Every Rozio account gets 1,000 free credits every month.
 
-1. **Install.** In Claude Code, run `/plugin`, find **Rozio Web** and install it. On claude.ai, add Rozio Web from Claude's directory; the skill then appears under Customize → Skills.
-2. **Sign in.** In Claude Code, run `/mcp`, select `plugin:rozio-web:rozio` and choose to authenticate. Your browser opens Rozio's sign-in page, where you sign in or create an account and approve the connection. No API key is needed.
+1. **Add Rozio Web** from Claude's directory.
+2. **Sign in.** When Claude asks, sign in to Rozio or create an account and approve the connection. No API key is needed.
 3. **Ask.** Claude uses Rozio Web on its own when a task needs the web. Try:
    - "Find a quiet café near me with fast wifi"
    - "Which headphones under €100 have the best reviews?"
-
-To call the skill directly, type `/rozio-web:rozio-web` followed by your request.
-
-To try the plugin from a local copy of this repository, start Claude Code with its `plugin` folder:
-
-```bash
-claude --plugin-dir ./rozio-web-plugin/plugin
-```
-
-## If you set up Rozio by hand before
-
-A plugin's server and skill load under the plugin's own name, so a server or skill you added by hand would load as well, and Claude would see both copies. Remove the old ones before you install the plugin:
-
-```bash
-claude mcp remove rozio
-rm -rf ~/.claude/skills/rozio-web
-```
 
 ## Credits and pricing
 
@@ -91,9 +74,9 @@ offload's answers are written by third-party AI models, which Rozio reaches thro
 - Privacy policy: [rozio.com/privacy](https://rozio.com/privacy)
 - Support: [support@rozio.com](mailto:support@rozio.com)
 
-## About the skill file
+## About the skill
 
-`skills/rozio-web/SKILL.md` is a copy of the skill Rozio's server publishes at [api.rozio.com/skills/rozio-web/claude-plugin/SKILL.md](https://api.rozio.com/skills/rozio-web/claude-plugin/SKILL.md). A scheduled GitHub Actions job downloads it and opens a pull request here whenever the published skill changes. The skill is maintained in Rozio's server, so please send suggestions to support@rozio.com rather than as pull requests that edit the file here.
+The skill is maintained by Rozio and kept in step with the one Rozio publishes at [api.rozio.com/skills/rozio-web/claude-plugin/SKILL.md](https://api.rozio.com/skills/rozio-web/claude-plugin/SKILL.md). Please send suggestions to support@rozio.com.
 
 ## License
 
