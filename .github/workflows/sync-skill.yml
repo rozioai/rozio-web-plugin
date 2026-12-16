@@ -39,8 +39,46 @@ jobs:
           git switch --force-create "${SYNC_BRANCH}" "origin/${default_branch}"
           echo "DEFAULT_BRANCH=${default_branch}" >> "${GITHUB_ENV}"
 
+      # The skill's source lives in Rozio's server, not in this repo. This step
+      # is how the plugin's copy follows it, and it fails the job when the
+      # download fails. It lives here rather than in a script file because the
+      # plugin directory only accepts scripts from Verified organizations.
       - name: Download the published skill
-        run: ./scripts/sync-skill.sh
+        shell: bash
+        env:
+          SKILL_URL: https://api.rozio.com/skills/rozio-web/SKILL.md
+          # An explicit user agent: Cloudflare's Browser Integrity Check blocks
+          # some default library user agents.
+          USER_AGENT: rozio-web-plugin-sync
+        run: |
+          download="$(mktemp)"
+          trap 'rm -f "${download}"' EXIT
+
+          status="$(curl -fsSL --proto '=https' -A "${USER_AGENT}" -o "${download}" -w '%{http_code}' "${SKILL_URL}")"
+
+          if [[ "${status}" != "200" ]]; then
+            echo "${SKILL_URL} returned HTTP ${status}, expected 200" >&2
+            exit 1
+          fi
+          if [[ ! -s "${download}" ]]; then
+            echo "${SKILL_URL} returned an empty body" >&2
+            exit 1
+          fi
+          # A challenge or error page can still arrive as a 200. Only accept a
+          # skill file whose frontmatter names this skill.
+          if [[ "$(head -n 1 "${download}")" != "---" ]] || ! grep -qx 'name: rozio-web' "${download}"; then
+            echo "${SKILL_URL} did not return a rozio-web SKILL.md" >&2
+            exit 1
+          fi
+
+          if [[ -f "${SKILL_PATH}" ]] && cmp -s "${download}" "${SKILL_PATH}"; then
+            echo "${SKILL_PATH} is unchanged"
+            exit 0
+          fi
+
+          mkdir -p "$(dirname "${SKILL_PATH}")"
+          cat "${download}" > "${SKILL_PATH}"
+          echo "${SKILL_PATH} changed"
 
       - name: Open or update the sync pull request
         run: |

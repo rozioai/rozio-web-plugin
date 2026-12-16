@@ -89,7 +89,7 @@ The plugin runs nothing on your machine. Claude connects to one remote server, `
 
 ## About the skill file
 
-`skills/rozio-web/SKILL.md` is a copy of the skill Rozio's server publishes at [api.rozio.com/skills/rozio-web/SKILL.md](https://api.rozio.com/skills/rozio-web/SKILL.md). `scripts/sync-skill.sh` downloads it, and a scheduled job opens a pull request here whenever the published skill changes. The skill is maintained in Rozio's server, so please send suggestions to support@rozio.com rather than as pull requests that edit the file here.
+`skills/rozio-web/SKILL.md` is a copy of the skill Rozio's server publishes at [api.rozio.com/skills/rozio-web/SKILL.md](https://api.rozio.com/skills/rozio-web/SKILL.md). A scheduled GitHub Actions job downloads it and opens a pull request here whenever the published skill changes. The skill is maintained in Rozio's server, so please send suggestions to support@rozio.com rather than as pull requests that edit the file here.
 
 ## License
 
