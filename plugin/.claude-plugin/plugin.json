@@ -13,5 +13,6 @@
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://dash.rozio.com/docs/web",
   "privacyPolicyUrl": "https://rozio.com/privacy",
+  "supportUrl": "https://rozio.com/contact",
   "termsOfServiceUrl": "https://rozio.com/terms"
 }
