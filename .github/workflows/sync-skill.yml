@@ -54,12 +54,9 @@ jobs:
           download="$(mktemp)"
           trap 'rm -f "${download}"' EXIT
 
-          status="$(curl -fsSL --proto '=https' -A "${USER_AGENT}" -o "${download}" -w '%{http_code}' "${SKILL_URL}")"
+          # -f fails the step on any HTTP error status.
+          curl -fsSL --proto '=https' -A "${USER_AGENT}" -o "${download}" "${SKILL_URL}"
 
-          if [[ "${status}" != "200" ]]; then
-            echo "${SKILL_URL} returned HTTP ${status}, expected 200" >&2
-            exit 1
-          fi
           if [[ ! -s "${download}" ]]; then
             echo "${SKILL_URL} returned an empty body" >&2
             exit 1
