@@ -46,7 +46,7 @@ jobs:
       - name: Download the published skill
         shell: bash
         env:
-          SKILL_URL: https://api.rozio.com/skills/rozio-web/SKILL.md
+          SKILL_URL: https://api.rozio.com/skills/rozio-web/claude-plugin/SKILL.md
           # An explicit user agent: Cloudflare's Browser Integrity Check blocks
           # some default library user agents.
           USER_AGENT: rozio-web-plugin-sync
@@ -109,7 +109,7 @@ jobs:
           fi
 
           gh pr create --base "${DEFAULT_BRANCH}" --head "${SYNC_BRANCH}" --title "${PR_TITLE}" --body "$(cat <<'BODY'
-          The Rozio Web skill published at https://api.rozio.com/skills/rozio-web/SKILL.md changed. This pull request updates `plugin/skills/rozio-web/SKILL.md` to match it.
+          The Rozio Web skill published at https://api.rozio.com/skills/rozio-web/claude-plugin/SKILL.md changed. This pull request updates `plugin/skills/rozio-web/SKILL.md` to match it.
 
           The skill is maintained in Rozio's server, so review the change there rather than editing it here. Merging it releases a new plugin version, which Anthropic's directory scans before it goes live.
           BODY
